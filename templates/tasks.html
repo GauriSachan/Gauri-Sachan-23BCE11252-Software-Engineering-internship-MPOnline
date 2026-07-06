@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Task Management{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="auth-icon small"><i class="fa-solid fa-list-check"></i></div>
+            <span>Task Management</span>
+        </div>
+        <div class="topbar-user">
+            <span><i class="fa-solid fa-circle-user"></i> {{ username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-ghost"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <section class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon total"><i class="fa-solid fa-clipboard-list"></i></div>
+                <div><span class="stat-num">{{ stats.total }}</span><span class="stat-label">Total Tasks</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pending"><i class="fa-solid fa-hourglass-half"></i></div>
+                <div><span class="stat-num">{{ stats.pending }}</span><span class="stat-label">Pending</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon progress"><i class="fa-solid fa-spinner"></i></div>
+                <div><span class="stat-num">{{ stats.in_progress }}</span><span class="stat-label">In Progress</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon done"><i class="fa-solid fa-circle-check"></i></div>
+                <div><span class="stat-num">{{ stats.completed }}</span><span class="stat-label">Completed</span></div>
+            </div>
+        </section>
+
+        <section class="content-grid">
+            <div class="card form-card">
+                <h2><i class="fa-solid fa-plus"></i> Add New Task</h2>
+                <form method="POST" action="{{ url_for('tasks') }}" class="task-form">
+                    <div class="form-group">
+                        <label for="employee_name"><i class="fa-solid fa-id-badge"></i> Employee Name</label>
+                        <input type="text" id="employee_name" name="employee_name" placeholder="e.g. Jane Doe" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title"><i class="fa-solid fa-tag"></i> Title</label>
+                        <div class="select-wrap">
+                            <select id="title" name="title" required>
+                                <option value="" disabled selected>Select a title...</option>
+                                {% for opt in title_options %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="completed"><i class="fa-solid fa-flag"></i> Status</label>
+                        <div class="select-wrap">
+                            <select id="completed" name="completed" required>
+                                <option value="" disabled selected>Select status...</option>
+                                {% for opt in completed_options %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Add Task
+                    </button>
+                </form>
+            </div>
+
+            <div class="card list-card">
+                <h2><i class="fa-solid fa-table-list"></i> All Tasks</h2>
+                {% if tasks %}
+                <div class="table-wrap">
+                    <table class="task-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Employee Name</th>
+                                <th>Title</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr>
+                                <td class="id-cell">#{{ task['id'] }}</td>
+                                <td>{{ task['employee_name'] }}</td>
+                                <td><span class="title-pill">{{ task['title'] }}</span></td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('update_status', task_id=task['id']) }}" class="status-form">
+                                        <div class="select-wrap status-select-wrap status-{{ task['completed']|replace(' ', '-')|lower }}">
+                                            <select name="completed" onchange="this.form.submit()">
+                                                {% for opt in completed_options %}
+                                                <option value="{{ opt }}" {% if opt == task['completed'] %}selected{% endif %}>{{ opt }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                                        </div>
+                                    </form>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('delete_task', task_id=task['id']) }}" class="btn-icon-delete" title="Delete task">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-inbox"></i>
+                    <p>No tasks yet. Add your first task to get started!</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}
